@@ -35,7 +35,7 @@ export default function NavBar() {
   return (
     // Desktop Version
     <>
-      <header className="bg-sidebar p-2.5 min-w-6xl rounded-lg fixed top-1 left-1/2 -translate-x-1/2 sm:block hidden z-20">
+      <header className="bg-sidebar p-2.5 min-w-6xl rounded-lg fixed left-1/2 -translate-x-1/2 sm:block hidden z-20">
         <nav>
           <ul className="flex items-center justify-evenly gap-x-6">
             <li className="flex items-center gap-x-1">
@@ -71,8 +71,6 @@ export default function NavBar() {
               </NavigationMenu>
               <Separator orientation="vertical" />
               <Link href={"/books"}>Books</Link>
-              <Separator orientation="vertical" />
-              <Link href={"/about"}>About</Link>
             </li>
             <li className="flex items-center gap-x-3">
               <Button>Login</Button>
@@ -123,8 +121,6 @@ export default function NavBar() {
                   </Accordion>
                   <Separator />
                   <Link href={"/books"}>Books</Link>
-                  <Separator />
-                  <Link href={"/about"}>About</Link>
                 </div>
 
                 <DrawerFooter>
