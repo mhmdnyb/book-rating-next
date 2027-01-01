@@ -15,30 +15,24 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+
 import { Separator } from "@/components/ui/separator";
 import { prisma } from "@/lib/prisma";
-
-const SORT_OPTIONS = [
-  { value: "latest", label: "Latest Available" },
-  { value: "rating", label: "Highest Rated" },
-  { value: "title", label: "Title (A–Z)" },
-];
+import ClientNumberField from "@/components/client-numberfield";
+import ClientSelect from "@/components/client-select";
 
 export const metadata: Metadata = {
   title: "All Books | Book Club",
   description:
     "Explore the full catalog, filter by rating, or browse the latest releases.",
 };
-
-async function getAllBooks() {
+const FILTER = {
+  latest: { publishedAt: "desc" },
+  highest: { rating: "desc" },
+  "A-Z": { name: "asc" },
+} as const;
+type Sort = keyof typeof FILTER;
+async function getAllBooks(rating: number, sort: Sort) {
   "use cache";
   cacheLife("hours");
 
@@ -50,11 +44,20 @@ async function getAllBooks() {
         },
       },
     },
+    where: { rating: { lte: rating ?? 5 } },
+    orderBy: FILTER[sort] ?? FILTER.latest,
   });
 }
-
-export default async function BookPage() {
-  const books = await getAllBooks();
+export const instant = false;
+export default async function BookPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ rating: number; sort: Sort }>;
+}) {
+  const params = await searchParams;
+  const rating = Number(params.rating);
+  const sort = params.sort;
+  const books = await getAllBooks(rating, sort);
 
   return (
     <main className="flex flex-1 flex-col items-center bg-background px-6 pt-24 pb-16 sm:pt-28">
@@ -92,50 +95,10 @@ export default async function BookPage() {
                 className="size-4 shrink-0 fill-amber-500 text-amber-500"
                 aria-hidden="true"
               />
-              <NumberField
-                id="books-rating"
-                name="rating"
-                defaultValue={0}
-                min={0}
-                max={5}
-                step={0.5}
-                size="lg"
-                className="w-auto flex-row items-center gap-2"
-              >
-                <NumberFieldScrubArea
-                  label="Min Rating (0–5)"
-                  className="whitespace-nowrap text-muted-foreground"
-                />
-                <NumberFieldGroup className="w-37">
-                  <NumberFieldDecrement />
-                  <NumberFieldInput aria-label="Minimum rating from 0 to 5" />
-                  <NumberFieldIncrement />
-                </NumberFieldGroup>
-              </NumberField>
+              <ClientNumberField></ClientNumberField>
             </div>
 
-            <Select name="sort" defaultValue="latest" items={SORT_OPTIONS}>
-              <SelectTrigger
-                id="books-sort"
-                aria-label="Sort books"
-                className="w-44"
-              >
-                <Clock
-                  className="size-4 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
-              <SelectContent alignItemWithTrigger={false}>
-                <SelectGroup>
-                  {SORT_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            <ClientSelect></ClientSelect>
 
             <p className="text-xs tabular-nums whitespace-nowrap text-muted-foreground">
               Showing {books.length} {books.length === 1 ? "book" : "books"}
